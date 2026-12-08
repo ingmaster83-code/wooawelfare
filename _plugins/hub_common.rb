@@ -12,7 +12,30 @@ module WooaHub
   end
 
   def slugify(s)
-    s.to_s.strip.gsub(%r{[\s·/()]+}, '-').gsub(/-+\z/, '')
+    s.to_s.strip.gsub(/[^가-힣A-Za-z0-9]+/, '-').gsub(/\A-+|-+\z/, '')
+  end
+
+  # 받침에 따라 조사 붙이기: josa('낚시터', '은', '는') => '낚시터는'
+  def josa(word, with, without)
+    last = word.to_s.gsub(/[^가-힣]/, '')[-1]
+    batchim = last && ((last.ord - 0xAC00) % 28) != 0
+    "#{word}#{batchim ? with : without}"
+  end
+
+  # 시도 페이지(data[key] == 시도명)에 시군구 링크 목록 넣기 (_includes/hub_cities.html)
+  def link_regions(site, items, builder, key)
+    site.pages.each do |page|
+      sido = page.data[key]
+      next unless sido && page.data['layout'] == 'region' && sido != '세종'
+
+      list = items.select { |i| i[:sido] == sido && valid_city?(i[:city]) }
+      next if list.empty?
+
+      slug = list.first[:sido_slug]
+      page.data['cities'] = list.map { |i| i[:city] }.tally.sort.map do |city, count|
+        { 'name' => city, 'count' => count, 'url' => builder.city_url(slug, city) }
+      end
+    end
   end
 
   def valid_city?(c)
@@ -112,6 +135,8 @@ module WooaHub
       hubs.each do |(sido, city), list|
         sigungu_page(sido, city, list)
         pages += 1
+        next if @conf[:no_combo]
+
         list.group_by { |i| i[:cat] }.each do |cat, sub|
           next if sub.size < MIN_COMBO
 
@@ -141,19 +166,24 @@ module WooaHub
       cats = WooaHub.tally(list.map { |i| i[:cat] })
       with_phone = list.count { |i| !i[:phone].to_s.empty? }
       top = cats.first(3).map { |c, n| "#{c} #{n}곳" }.join(', ')
-      lead = "#{sido} #{city}에 등록된 #{noun}은 모두 #{list.size}곳입니다. 많은 순서는 #{top}입니다."
+      single = @conf[:no_combo]
+      sample = list.first(3).map { |i| i[:name] }.join(', ')
+      lead = "#{sido} #{city}에 등록된 #{WooaHub.josa(noun, '은', '는')} 모두 #{list.size}곳입니다. "
+      lead += single ? "#{sample} 등이 있습니다." : "많은 순서는 #{top}입니다."
       lead += " 전화번호가 공개된 곳은 #{with_phone}곳입니다." if with_phone.positive?
 
       body = +breadcrumb(sido, sido_slug, [city, nil])
       body << header("#{city} #{noun}", "#{sido} · 총 #{list.size}곳")
       body << %(<p class="hub-lead">#{WooaHub.h(lead)}</p>)
       body << WooaHub::AD
-      body << %(<div class="hub-section"><h2>#{WooaHub.h(city)} #{@conf[:cat_label]}별</h2>)
-      body << WooaHub.chips(cats.map do |c, n|
-        slug = list.find { |i| i[:cat] == c }[:cat_slug]
-        [c, n, n >= MIN_COMBO ? combo_url(sido_slug, city, slug) : nil]
-      end)
-      body << '</div>'
+      unless single
+        body << %(<div class="hub-section"><h2>#{WooaHub.h(city)} #{@conf[:cat_label]}별</h2>)
+        body << WooaHub.chips(cats.map do |c, n|
+          slug = list.find { |i| i[:cat] == c }[:cat_slug]
+          [c, n, n >= MIN_COMBO ? combo_url(sido_slug, city, slug) : nil]
+        end)
+        body << '</div>'
+      end
       body << @conf[:stats].call(list)
 
       shown = 0
@@ -167,13 +197,24 @@ module WooaHub
         body << WooaHub::AD if before / 40 != shown / 40
       end
 
+      if single
+        near = nearby(cats.first.first, sido, city, list)
+        unless near.empty?
+          body << %(<div class="hub-section"><h2>#{WooaHub.h(city)}에서 가까운 다른 지역 #{WooaHub.h(noun)}</h2><div class="hub-grid">)
+          near.each do |d, i|
+            body << WooaHub.card(i.merge(extra: "#{city} 중심에서 직선 약 #{d < 10 ? d.round(1) : d.round}km"), with_city: true)
+          end
+          body << '</div></div>'
+        end
+      end
+
       body << other_cities(sido, sido_slug, city)
       body << WooaHub.faq(@conf[:sigungu_faq].call(sido, city, list, cats))
       body << source_note
 
       dir = city_url(sido_slug, city)[1..-2]
-      title = "#{city} #{noun} #{list.size}곳 - #{sido} #{cats.first(3).map(&:first).join('·')}"
-      desc = "#{sido} #{city} #{noun} #{list.size}곳의 주소와 전화번호. #{top}."[0, 155]
+      title = "#{city} #{noun} #{list.size}곳 - #{sido} #{single ? sample : cats.first(3).map(&:first).join('·')}"
+      desc = "#{sido} #{city} #{noun} #{list.size}곳의 주소와 연락처. #{single ? sample : top}."[0, 155]
       @site.pages << Page.new(@site, dir, title, desc, body)
     end
 

@@ -86,7 +86,7 @@ module WooaHubSite
 
     def combo_faq(_sido, city, cat, list, near)
       names = list.first(5).map { |i| i[:name] }.join(', ')
-      faq = [["#{city}의 #{cat}은 몇 곳인가요?", "#{list.size}곳이 확인됩니다. #{names}#{list.size > 5 ? ' 등' : ''}입니다."]]
+      faq = [["#{city}의 #{WooaHub.josa(cat, '은', '는')} 몇 곳인가요?", "#{list.size}곳이 확인됩니다. #{names}#{list.size > 5 ? ' 등' : ''}입니다."]]
       unless near.empty?
         d, i = near.first
         faq << ["#{city} 밖에서 가까운 곳은 어디인가요?", "#{i[:sido]} #{i[:city]}의 #{i[:name]}이(가) #{city} 중심에서 직선거리 약 #{d.round(1)}km입니다."]
