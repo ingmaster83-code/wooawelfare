@@ -11,6 +11,11 @@ layout: default
     <span>›</span>
     <a href="/region/{{ page.sido_nm | uri_escape }}/">{{ page.sido_nm }}</a>
     <span>›</span>
+    {% assign c_last = page.sggu_nm | slice: -1 %}
+    {% if page.sido_nm != "세종" and c_last == "시" or page.sido_nm != "세종" and c_last == "군" or page.sido_nm != "세종" and c_last == "구" %}
+    <a href="/region/{{ page.sido_nm }}/{{ page.sggu_nm | replace: ' ', '-' }}/">{{ page.sggu_nm }}</a>
+    <span>›</span>
+    {% endif %}
     <span>{{ page.welfareName }}</span>
   </nav>
 

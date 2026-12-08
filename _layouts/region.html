@@ -21,6 +21,15 @@ layout: default
     {% include ad.html %}
   </div>
 
+  {% if page.cities %}
+  <div class="hub-section">
+    <h2>{{ page.do_name }} 시군구별 복지시설</h2>
+    <div class="hub-chips">
+      {% for c in page.cities %}<a href="{{ c.url }}" class="hub-chip">{{ c.name }} <b>{{ c.count }}</b></a>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
   <!-- 종류 필터 -->
   <div class="filter-bar">
     <button class="filter-btn active" data-filter="all" onclick="filterWelfare('all', this)">전체</button>
