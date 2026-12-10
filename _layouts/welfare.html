@@ -50,11 +50,6 @@ layout: default
     {% endif %}
   </div>
 
-  <!-- 광고 -->
-  <div class="ad-slot">
-    {% include ad.html %}
-  </div>
-
   <div class="camp-section trust-box">
     <h2>ℹ️ 이용 안내</h2>
     <p style="font-size:.9rem;color:#374151;line-height:1.8;">
@@ -66,6 +61,11 @@ layout: default
     </p>
   </div>
 
+  <!-- 광고 -->
+  <div class="ad-slot">
+    {% include ad.html %}
+  </div>
+
   {% if page.addr and page.addr != "" %}
   <!-- 지도 -->
   <div class="camp-section">
@@ -75,11 +75,6 @@ layout: default
   </div>
   {% endif %}
 
-  <!-- 광고 -->
-  <div class="ad-slot">
-    {% include ad.html %}
-  </div>
-
   <!-- 같은 지역 복지시설 -->
   <div class="region-camps">
     <h2>📍 {{ page.sido_nm }} 다른 복지시설</h2>
@@ -87,6 +82,11 @@ layout: default
     <p style="margin-top:16px;">
       <a href="/region/{{ page.sido_nm | uri_escape }}/">{{ page.sido_nm }} 복지시설 전체 보기 →</a>
     </p>
+  </div>
+
+  <!-- 광고 -->
+  <div class="ad-slot">
+    {% include ad.html %}
   </div>
 
   <!-- Schema.org -->

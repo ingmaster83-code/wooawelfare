@@ -63,7 +63,7 @@ img { max-width: 100%; height: auto; }
 
 /* ===== 상단 광고 ===== */
 .top-ad-bar {
-  max-width: 900px; margin: 0 auto; padding: 8px 20px;
+  max-width: 900px; margin: 16px auto; padding: 8px 20px;
   text-align: center;
 }
 
@@ -267,7 +267,7 @@ img { max-width: 100%; height: auto; }
 }
 
 /* 광고 슬롯 */
-.ad-slot { margin: 28px 0; text-align: center; }
+.ad-slot { margin: 32px 0; text-align: center; }
 
 /* 상세 섹션 */
 .camp-section { margin-bottom: 28px; }
@@ -469,3 +469,8 @@ a.hub-chip:hover{border-color:var(--primary,#16A34A);color:var(--primary,#16A34A
 .hub-faq p{margin-top:8px;line-height:1.7;color:#374151;}
 .hub-note{font-size:.8rem;color:#6B7280;margin-top:24px;line-height:1.7;}
 @media(max-width:600px){.hub-grid{grid-template-columns:1fr;}}
+
+/* ===== 광고 라벨·여백 (우발 클릭 방지) ===== */
+.ad-wrap { margin: 0 auto; }
+.ad-label { font-size: 11px; line-height: 1; color: #9CA3AF; text-align: center; margin: 0 0 6px; letter-spacing: .08em; }
+.ad-wrap:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
